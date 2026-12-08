@@ -1,0 +1,138 @@
+<ion-header class="app-header ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/catalogo" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-content">
+  <div class="contenido-pagina" *ngIf="cargando">
+    <div class="skeleton" style="aspect-ratio: 16 / 9"></div>
+  </div>
+
+  <ng-container *ngIf="detalle">
+    <div class="hero" [style.background-image]="detalle.backdrop_path ? 'url(' + tmdb.fondo(detalle.backdrop_path) + ')' : 'none'"></div>
+
+    <div class="cabecera-detalle">
+      <img [src]="tmdb.posterGrande(detalle.poster_path)" [alt]="titulo" />
+      <div class="datos">
+        <h1>{{ titulo }}</h1>
+        <div class="chips">
+          <span class="chip" *ngIf="anio">{{ anio }}</span>
+          <span class="chip" *ngIf="duracion">{{ duracion }}</span>
+          <span class="chip negro">{{ tipo === 'movie' ? 'Película' : 'Serie' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="detalle-cuerpo">
+      <div class="chips" *ngIf="generos.length">
+        <span class="chip rojo" *ngFor="let g of generos">{{ g }}</span>
+        <span class="chip" *ngIf="guardado">Estado: {{ guardado.estado === 'visto' ? 'vista' : 'pendiente' }}</span>
+      </div>
+
+      <div class="puntuaciones">
+        <div class="punt"><div class="fuente">TMDB</div><div class="valor">{{ detalle.vote_average | number:'1.1-1' }}</div></div>
+        <div class="punt" *ngIf="externas?.imdb"><div class="fuente">IMDB</div><div class="valor">{{ externas?.imdb }}</div></div>
+        <div class="punt" *ngIf="externas?.rottenTomatoes"><div class="fuente">ROTTEN T.</div><div class="valor">{{ externas?.rottenTomatoes }}</div></div>
+      </div>
+
+      <p class="sinopsis">{{ detalle.overview || 'Sin descripción disponible.' }}</p>
+
+      <div class="acciones-detalle">
+        <ion-button class="btn-rojo" (click)="marcar('pendiente')">
+          <ion-icon slot="start" name="bookmark-outline"></ion-icon>Quiero verla
+        </ion-button>
+        <ion-button class="btn-claro" (click)="marcar('visto')">
+          <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>Ya la vi
+        </ion-button>
+      </div>
+
+      <p class="mensaje-ok" *ngIf="mensaje">{{ mensaje }}</p>
+      <p class="form-error" *ngIf="error">{{ error }}</p>
+
+      <section class="seccion">
+        <h3 class="seccion-titulo">MI CALIFICACIÓN</h3>
+        <div class="notas">
+          <button type="button" *ngFor="let n of notas" [class.activo]="calificacion === n" (click)="elegirNota(n)">{{ n }}</button>
+        </div>
+        <textarea class="campo-texto" rows="4" placeholder="Escribe tu reseña (opcional)" maxlength="1000" [(ngModel)]="resena"></textarea>
+        <ion-button class="btn-rojo" (click)="guardarResena()">Guardar reseña</ion-button>
+      </section>
+
+      <section class="seccion">
+        <h3 class="seccion-titulo">AGREGAR A UNA LISTA</h3>
+        <ng-container *ngIf="listas.length > 0; else sinListas">
+          <select class="campo-select" [(ngModel)]="listaElegida">
+            <option value="" disabled>Elige una lista</option>
+            <option *ngFor="let l of listas" [value]="l.id">{{ l.nombre }}</option>
+          </select>
+          <ion-button class="btn-claro" (click)="agregarALista()">Agregar a la lista</ion-button>
+        </ng-container>
+        <ng-template #sinListas>
+          <p class="texto-suave">Todavía no tienes listas. Créalas en la pestaña Listas.</p>
+        </ng-template>
+      </section>
+
+      <section class="seccion">
+        <h3 class="seccion-titulo">COMPARTIR</h3>
+        <div class="compartir">
+          <ion-button class="btn-claro" (click)="compartirFacebook()">
+            <ion-icon slot="start" name="logo-facebook"></ion-icon>Facebook
+          </ion-button>
+          <ion-button class="btn-claro" (click)="compartirX()">
+            <ion-icon slot="start" name="logo-twitter"></ion-icon>X
+          </ion-button>
+        </div>
+      </section>
+
+      <section class="seccion">
+        <h3 class="seccion-titulo">COMENTARIOS ({{ comentarios.length }})</h3>
+
+        <textarea class="campo-texto corto" rows="2" maxlength="500" placeholder="Escribe un comentario sobre este título" [(ngModel)]="nuevoComentario"></textarea>
+        <ion-button class="btn-rojo" [disabled]="!nuevoComentario.trim()" (click)="comentar()">Comentar</ion-button>
+
+        <p class="form-error" *ngIf="errorComentarios">{{ errorComentarios }}</p>
+        <p class="texto-suave" style="margin-top: 16px" *ngIf="!errorComentarios && principales.length === 0">Todavía no hay comentarios. ¡Sé la primera persona en opinar!</p>
+
+        <div class="hilo" *ngFor="let c of principales">
+          <div class="comentario">
+            <div class="avatar">{{ inicial(c.nombre) }}</div>
+            <div class="cuerpo">
+              <div class="encabezado"><span class="nombre">{{ c.nombre }}</span><span class="tiempo">{{ tiempo(c.fecha) }}</span></div>
+              <p class="texto">{{ c.texto }}</p>
+              <div class="acciones-com">
+                <button type="button" class="link-btn" (click)="abrirRespuesta(c.id)">Responder</button>
+                <button type="button" class="link-btn peligro" *ngIf="esMio(c)" (click)="borrarComentario(c)">Eliminar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="respuestas">
+            <div class="comentario" *ngFor="let r of respuestasDe(c.id)">
+              <div class="avatar sm">{{ inicial(r.nombre) }}</div>
+              <div class="cuerpo">
+                <div class="encabezado"><span class="nombre">{{ r.nombre }}</span><span class="tiempo">{{ tiempo(r.fecha) }}</span></div>
+                <p class="texto">{{ r.texto }}</p>
+                <div class="acciones-com">
+                  <button type="button" class="link-btn peligro" *ngIf="esMio(r)" (click)="borrarComentario(r)">Eliminar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="caja-respuesta" *ngIf="respondiendoA === c.id">
+              <textarea class="campo-texto corto" rows="2" maxlength="500" [placeholder]="'Responder a ' + c.nombre" [(ngModel)]="textoRespuesta"></textarea>
+              <ion-button class="btn-claro" [disabled]="!textoRespuesta.trim()" (click)="responder(c)">Enviar respuesta</ion-button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </ng-container>
+
+  <div class="contenido-pagina" *ngIf="!cargando && !detalle">
+    <p class="form-error" *ngIf="error">{{ error }}</p>
+  </div>
+</ion-content>

@@ -1,0 +1,54 @@
+<ion-header class="app-header ion-no-border">
+  <ion-toolbar>
+    <div class="bar-brand">
+      <span class="brand-mark sm">V<span>.</span></span>
+      <span class="brand-name">VISTORA</span>
+    </div>
+    <ion-button slot="end" fill="clear" aria-label="Cerrar sesión" (click)="salir()">
+      <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-content">
+  <div class="contenido-pagina">
+    <div class="pill-toggle">
+      <button type="button" [class.activo]="tipo === 'movie'" (click)="cambiarTipo('movie')">Películas</button>
+      <button type="button" [class.activo]="tipo === 'tv'" (click)="cambiarTipo('tv')">Series</button>
+    </div>
+
+    <label class="search-box">
+      <ion-icon name="search-outline"></ion-icon>
+      <input type="search" placeholder="Buscar películas y series" maxlength="100" [(ngModel)]="busqueda" (ngModelChange)="alEscribir()" />
+    </label>
+
+    <h2 class="titulo-seccion">{{ busqueda.trim() ? 'Resultados' : 'Populares ahora' }}</h2>
+
+    <p class="form-error" *ngIf="error">{{ error }}</p>
+
+    <div class="poster-grid" *ngIf="cargando">
+      <div class="skeleton" *ngFor="let n of esqueleto"></div>
+    </div>
+
+    <div class="poster-grid" *ngIf="!cargando">
+      <article class="poster-card" *ngFor="let item of resultados" (click)="abrir(item)">
+        <img [src]="tmdb.poster(item.poster_path)" [alt]="titulo(item)" loading="lazy" />
+        <span class="rating-badge" *ngIf="item.vote_average">
+          <ion-icon name="star-sharp"></ion-icon>{{ item.vote_average | number:'1.1-1' }}
+        </span>
+        <div class="poster-info">
+          <div class="poster-titulo">{{ titulo(item) }}</div>
+          <div class="poster-anio" *ngIf="anio(item)">{{ anio(item) }}</div>
+        </div>
+      </article>
+    </div>
+
+    <div class="estado-vacio" *ngIf="!cargando && !error && resultados.length === 0">
+      <ion-icon name="film-outline"></ion-icon>
+      <h3>Sin resultados</h3>
+      <p>Prueba con otro título.</p>
+    </div>
+
+    <p class="nota-tmdb">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+  </div>
+</ion-content>

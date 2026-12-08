@@ -1,0 +1,60 @@
+<ion-content [fullscreen]="true" class="auth-content">
+  <div class="auth-shell">
+    <section class="brand-panel">
+      <div class="brand-top"><div class="brand-mark">V<span>.</span></div><span class="brand-name">VISTORA</span></div>
+      <div class="brand-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> EMPIEZA ALGO NUEVO</p>
+        <h1>Tu próximo capítulo <em>empieza aquí.</em></h1>
+        <p class="brand-description">Crea tu cuenta y arma tu historial de películas y series.</p>
+      </div>
+      <div class="feature-list">
+        <div><span class="feature-check">✓</span><span>Guarda lo que quieres ver</span></div>
+        <div><span class="feature-check">✓</span><span>Califica y escribe tus reseñas</span></div>
+        <div><span class="feature-check">✓</span><span>Control sobre tus datos</span></div>
+      </div>
+      <div class="orb orb-one"></div><div class="orb orb-two"></div>
+    </section>
+
+    <section class="form-panel">
+      <div class="form-card">
+        <a class="back-link" routerLink="/login">← Volver al inicio de sesión</a>
+        <div class="form-kicker">SOLO TOMA UN MINUTO</div>
+        <h2>Crea tu cuenta</h2>
+        <p class="form-subtitle">Completa tus datos para comenzar.</p>
+
+        <form (ngSubmit)="registrar()">
+          <label class="field-label" for="nombre">Nombre completo</label>
+          <div class="field-wrap"><ion-icon class="field-symbol" name="person-outline"></ion-icon><ion-input id="nombre" name="nombre" autocomplete="name" placeholder="¿Cómo te llamas?" [(ngModel)]="nombre" maxlength="60" required></ion-input></div>
+
+          <label class="field-label" for="registro-correo">Correo electrónico</label>
+          <div class="field-wrap"><ion-icon class="field-symbol" name="mail-outline"></ion-icon><ion-input id="registro-correo" name="correo" type="email" autocomplete="email" placeholder="tu@correo.com" [(ngModel)]="correo" maxlength="254" required></ion-input></div>
+
+          <label class="field-label" for="registro-contrasena">Crea una contraseña</label>
+          <div class="field-wrap"><ion-icon class="field-symbol" name="lock-closed-outline"></ion-icon><ion-input id="registro-contrasena" name="contrasena" [type]="mostrarContrasena ? 'text' : 'password'" autocomplete="new-password" placeholder="Elige una contraseña segura" [(ngModel)]="contrasena" maxlength="128" required></ion-input><button class="show-password" type="button" (click)="mostrarContrasena = !mostrarContrasena">{{ mostrarContrasena ? 'Ocultar' : 'Ver' }}</button></div>
+
+          <div class="password-rules">
+            <p>Tu contraseña debe incluir:</p>
+            <div class="rules-grid">
+              <span [class.rule-ok]="cumpleLongitud">{{ cumpleLongitud ? '✓' : '○' }} 8 caracteres</span>
+              <span [class.rule-ok]="cumpleMayuscula">{{ cumpleMayuscula ? '✓' : '○' }} Una mayúscula</span>
+              <span [class.rule-ok]="cumpleMinuscula">{{ cumpleMinuscula ? '✓' : '○' }} Una minúscula</span>
+              <span [class.rule-ok]="cumpleNumero">{{ cumpleNumero ? '✓' : '○' }} Un número</span>
+            </div>
+          </div>
+
+          <label class="field-label" for="confirmar">Confirma tu contraseña</label>
+          <div class="field-wrap"><ion-icon class="field-symbol" name="checkmark-circle-outline"></ion-icon><ion-input id="confirmar" name="confirmar" type="password" autocomplete="new-password" placeholder="Escríbela de nuevo" [(ngModel)]="confirmar" maxlength="128" required></ion-input></div>
+
+          <div class="consent-row">
+            <ion-checkbox name="aceptoAviso" [(ngModel)]="aceptoAviso" aria-label="Acepto el aviso de privacidad"></ion-checkbox>
+            <span>He leído y acepto el <a routerLink="/aviso-privacidad">Aviso de privacidad</a>.</span>
+          </div>
+
+          <p class="form-error" *ngIf="error">{{ error }}</p>
+          <ion-button class="primary-button" type="submit" expand="block" [disabled]="cargando">{{ cargando ? 'Creando cuenta…' : 'Crear mi cuenta' }} <span class="button-arrow">↗</span></ion-button>
+        </form>
+      </div>
+      <div class="form-footer">© 2026 Vistora · Proyecto escolar</div>
+    </section>
+  </div>
+</ion-content>

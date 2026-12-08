@@ -1,0 +1,12 @@
+<ion-header class="app-header ion-no-border">
+  <ion-toolbar>
+    <span class="bar-title">Cines cercanos</span>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-content" [scrollY]="false">
+  <div class="cines-layout">
+    <div class="cines-info" *ngIf="mensaje">{{ mensaje }}</div>
+    <div id="mapa-cines" #mapaRef></div>
+  </div>
+</ion-content>

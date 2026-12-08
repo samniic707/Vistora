@@ -1,0 +1,37 @@
+<ion-content [fullscreen]="true" class="auth-content">
+  <div class="auth-shell">
+    <section class="brand-panel">
+      <div class="brand-top"><div class="brand-mark">V<span>.</span></div><span class="brand-name">VISTORA</span></div>
+      <div class="brand-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> TU ESPACIO, TU HISTORIA</p>
+        <h1>Tus películas y series, <em>en un solo lugar.</em></h1>
+        <p class="brand-description">Guarda lo que quieres ver, marca lo que ya viste y escribe tus reseñas.</p>
+      </div>
+      <div class="orb orb-one"></div><div class="orb orb-two"></div>
+    </section>
+
+    <section class="form-panel">
+      <div class="form-card">
+        <div class="form-kicker">QUÉ BUENO VERTE DE NUEVO</div>
+        <h2>Inicia sesión</h2>
+        <p class="form-subtitle">Ingresa tus datos para continuar.</p>
+
+        <form (ngSubmit)="entrar()">
+          <label class="field-label" for="correo">Correo electrónico</label>
+          <div class="field-wrap"><ion-icon class="field-symbol" name="mail-outline"></ion-icon><ion-input id="correo" name="correo" type="email" autocomplete="email" placeholder="tu@correo.com" [(ngModel)]="correo" maxlength="254" required></ion-input></div>
+
+          <label class="field-label" for="contrasena">Contraseña</label>
+          <div class="field-wrap"><ion-icon class="field-symbol" name="lock-closed-outline"></ion-icon><ion-input id="contrasena" name="contrasena" [type]="mostrarContrasena ? 'text' : 'password'" autocomplete="current-password" placeholder="Escribe tu contraseña" [(ngModel)]="contrasena" maxlength="128" required></ion-input><button class="show-password" type="button" (click)="mostrarContrasena = !mostrarContrasena">{{ mostrarContrasena ? 'Ocultar' : 'Ver' }}</button></div>
+
+          <p class="form-error" *ngIf="error">{{ error }}</p>
+          <ion-button class="primary-button" type="submit" expand="block" [disabled]="cargando">{{ cargando ? 'Entrando…' : 'Entrar a mi cuenta' }} <span class="button-arrow">↗</span></ion-button>
+        </form>
+
+        <div class="form-divider"><span></span>¿ERES NUEVO POR AQUÍ?<span></span></div>
+        <ion-button class="secondary-button" expand="block" fill="outline" routerLink="/registro">Crear una cuenta</ion-button>
+        <p class="privacy-note">Al continuar, reconoces nuestro <a routerLink="/aviso-privacidad">Aviso de privacidad</a>.</p>
+      </div>
+      <div class="form-footer">© 2026 Vistora · Proyecto escolar</div>
+    </section>
+  </div>
+</ion-content>

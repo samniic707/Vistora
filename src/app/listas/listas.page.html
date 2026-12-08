@@ -1,0 +1,37 @@
+<ion-header class="app-header ion-no-border">
+  <ion-toolbar>
+    <span class="bar-title">Mis listas</span>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-content">
+  <div class="contenido-pagina">
+    <section class="formulario-card">
+      <h3 class="seccion-titulo" style="margin-bottom: 4px">NUEVA LISTA</h3>
+      <input class="input-simple" type="text" placeholder="Nombre de la lista" maxlength="60" [(ngModel)]="nombre" />
+      <textarea class="campo-texto corto" rows="2" placeholder="Descripción (opcional)" maxlength="200" [(ngModel)]="descripcion"></textarea>
+      <p class="form-error" *ngIf="error">{{ error }}</p>
+      <ion-button class="btn-rojo" (click)="crear()">Crear lista</ion-button>
+    </section>
+
+    <h2 class="titulo-seccion">Mis listas</h2>
+
+    <div class="estado-vacio" *ngIf="listas.length === 0">
+      <ion-icon name="list-outline"></ion-icon>
+      <h3>Todavía no tienes listas</h3>
+      <p>Crea una arriba y agrega títulos desde su detalle.</p>
+    </div>
+
+    <article class="lista-card" *ngFor="let lista of listas">
+      <h3>{{ lista.nombre }}</h3>
+      <p class="desc" *ngIf="lista.descripcion">{{ lista.descripcion }}</p>
+      <p class="desc" *ngIf="lista.items.length === 0">Lista vacía. Agrega títulos desde el detalle de una película o serie.</p>
+      <ul *ngIf="lista.items.length > 0">
+        <li *ngFor="let it of lista.items">{{ it.titulo }}</li>
+      </ul>
+      <div class="acciones">
+        <button type="button" class="mini-btn peligro" (click)="eliminar(lista.id)">Eliminar lista</button>
+      </div>
+    </article>
+  </div>
+</ion-content>

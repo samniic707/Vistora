@@ -1,0 +1,40 @@
+<ion-header class="app-header ion-no-border">
+  <ion-toolbar>
+    <span class="bar-title">Mi lista</span>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-content">
+  <div class="contenido-pagina">
+    <div class="pill-toggle">
+      <button type="button" [class.activo]="estado === 'pendiente'" (click)="cambiarEstado('pendiente')">Pendientes ({{ totalPendientes }})</button>
+      <button type="button" [class.activo]="estado === 'visto'" (click)="cambiarEstado('visto')">Vistas ({{ totalVistas }})</button>
+    </div>
+
+    <p class="form-error" *ngIf="error">{{ error }}</p>
+
+    <div class="estado-vacio" *ngIf="!error && filtrados.length === 0">
+      <ion-icon name="bookmark-outline"></ion-icon>
+      <h3>{{ estado === 'pendiente' ? 'Nada pendiente todavía' : 'Aún no marcas nada como visto' }}</h3>
+      <p>Busca en el catálogo y guarda lo que quieras ver.</p>
+    </div>
+
+    <div style="margin-top: 16px">
+      <article class="item-lista" *ngFor="let item of filtrados">
+        <img [src]="tmdb.poster(item.poster)" [alt]="item.titulo" (click)="abrir(item)" />
+        <div class="contenido">
+          <h3 (click)="abrir(item)">{{ item.titulo }}</h3>
+          <div class="chips" style="margin-top: 6px">
+            <span class="chip negro">{{ item.tipo === 'movie' ? 'Película' : 'Serie' }}</span>
+            <span class="chip rojo" *ngIf="item.calificacion"><ion-icon name="star-sharp" style="margin-right: 4px"></ion-icon>{{ item.calificacion }}/10</span>
+          </div>
+          <p class="resena" *ngIf="item.resena">{{ item.resena }}</p>
+          <div class="acciones">
+            <button type="button" class="mini-btn rojo" *ngIf="item.estado === 'pendiente'" (click)="marcarVisto(item)">Ya la vi</button>
+            <button type="button" class="mini-btn peligro" (click)="eliminar(item)">Quitar</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</ion-content>
